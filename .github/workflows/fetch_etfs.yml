@@ -1,47 +1,58 @@
 name: Fetch ETFs Data
-
-on:
-  push:
-    branches:
-      - main
-  schedule:
-    - cron: '30,0 3-10 * * 1-5'
-  workflow_dispatch:
-
 jobs:
   fetch-and-save:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 1
+    - name: Setup directory and fetch data
+      run: 'mkdir -p data
 
-      - name: Setup directory and fetch data
-        run: |
-          mkdir -p data
-          echo "Creating ETF data file..."
-          echo "{" > data/etfs.json
-          echo "  \"last_updated\": \"$(date -u)\"," >> data/etfs.json
-          echo "  \"data\": " >> data/etfs.json
-          curl -L 'https://script.google.com/macros/s/AKfycbztCTioDVzT8QTzkq7HIQzMBQfHJ9mrXK_hdoXg94bF8rPU0IhYhMnCqKRS9rusGOE9/exec' >> data/etfs.json
-          echo "}" >> data/etfs.json
+        echo "Creating ETF data file..."
 
-          # Validate and format JSON
-          cat data/etfs.json | jq '.' > temp.json && mv temp.json data/etfs.json
+        echo "{" > data/etfs.json
 
-          echo "File contents:"
-          cat data/etfs.json
+        echo "  \"last_updated\": \"$(date -u)\"," >> data/etfs.json
 
-          echo "Directory structure:"
-          ls -R data/
+        echo "  \"data\": " >> data/etfs.json
 
-      - name: Commit and push
-        run: |
-          git config --global user.name 'GitHub Action'
-          git config --global user.email 'action@github.com'
-          git add data/etfs.json
-          git commit -m "Update ETF data [skip ci]" || echo "No changes to commit"
-          git push
+        curl -L ''https://script.google.com/macros/s/AKfycbztCTioDVzT8QTzkq7HIQzMBQfHJ9mrXK_hdoXg94bF8rPU0IhYhMnCqKRS9rusGOE9/exec'' >> data/etfs.json
+
+        echo "}" >> data/etfs.json
+
+
+        # Validate and format JSON
+
+        cat data/etfs.json | jq ''.'' > temp.json && mv temp.json data/etfs.json
+
+
+        echo "File contents:"
+
+        cat data/etfs.json
+
+
+        echo "Directory structure:"
+
+        ls -R data/
+
+        '
+    - name: Commit and push
+      run: 'git config --global user.name ''GitHub Action''
+
+        git config --global user.email ''action@github.com''
+
+        git add data/etfs.json
+
+        git commit -m "Update ETF data [skip ci]" || echo "No changes to commit"
+
+        git push'
+'on':
+  push:
+    branches:
+    - main
+  schedule:
+  - cron: 30,0 3-10 * * 1-5
+  workflow_dispatch: null
